@@ -33,9 +33,9 @@ describe('light flip', () => {
     const g = new Uint8Array(25); g[0] = 1;   // a single corner lamp on 5×5 can't be switched off alone
     expect(solve(5, g)).toBeNull();
   });
-  it('levels get bigger, and par never goes past the scramble size', () => {
-    expect(LEVELS[0].n).toBe(3); expect(LEVELS[LEVELS.length - 1].n).toBe(7);
-    for (let i = 1; i < LEVELS.length; i++) expect(LEVELS[i].n).toBeGreaterThanOrEqual(LEVELS[i - 1].n);
+  it('levels start small and are ordered by par', () => {
+    expect(LEVELS[0].n).toBe(3); expect(LEVELS.some(L => L.n === 7)).toBe(true);
+    for (let i = 1; i < LEVELS.length; i++) expect(LEVELS[i].par).toBeGreaterThanOrEqual(LEVELS[i - 1].par);
   });
   it('stars', () => { expect(stars(5, 5, false)).toBe(3); expect(stars(8, 5, false)).toBe(2); expect(stars(9, 5, false)).toBe(1); expect(stars(5, 5, true)).toBe(2); });
 });

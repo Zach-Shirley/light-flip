@@ -82,7 +82,8 @@ const PLAN: [number, number][] = [
   [6, 9], [6, 10], [6, 11], [6, 12], [7, 8], [7, 9],
   [7, 10], [7, 11], [7, 12], [7, 13], [7, 14], [7, 16],
 ];
-export const LEVELS: Level[] = PLAN.map(([n, k], i) => makeLevel(n, k, 1000 + i * 31));
+// ...then ordered by par (the real difficulty), smaller grids first on ties
+export const LEVELS: Level[] = PLAN.map(([n, k], i) => makeLevel(n, k, 1000 + i * 31)).sort((a, b) => a.par - b.par || a.n - b.n);
 
 export function stars(presses: number, par: number, hinted: boolean) {
   const s = presses <= par ? 3 : presses <= par + 3 ? 2 : 1;

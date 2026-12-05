@@ -118,7 +118,7 @@ function hint() {
   hinted = true; sfx('hint'); hud();
 }
 function hud() {
-  $('h-level').textContent = String(li + 1);
+  $('h-level').textContent = W < 460 ? `Lv ${li + 1}` : `${li + 1} · ${n}×${n}`;
   $('h-presses').textContent = String(history.length);
   $('h-par').textContent = String(LEVELS[li].par);
   $<HTMLButtonElement>('undo').disabled = !history.length;
@@ -163,7 +163,10 @@ function resume() { if (state !== 'paused') return; state = 'play'; hideAll(); s
 const OVERLAYS = ['menu', 'levels', 'how', 'paused', 'end'];
 function show(id: string) { for (const o of OVERLAYS) $(o).hidden = o !== id; $(id).querySelector<HTMLElement>('.btn.primary, .level:not(:disabled)')?.focus({ preventScroll: true }); }
 function hideAll() { for (const o of OVERLAYS) $(o).hidden = true; }
-function banner(text: string) { const b = $('banner'); b.textContent = text; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
+function banner(text: string) {
+  const b = $('banner');
+  if (oy < 120) return;   // no room above the lamps (landscape phones): the HUD already shows the level
+  b.style.top = `${Math.max(66, oy - 58)}px`; b.textContent = text; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
 function syncToggles() { const p = getPrefs(); $('music-btn').setAttribute('aria-pressed', String(p.music)); $('sfx-btn').setAttribute('aria-pressed', String(p.sfx)); }
 function openMenu() {
   clearTimeout(winTimer); winTimer = 0;

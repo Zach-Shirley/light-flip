@@ -1,8 +1,8 @@
 # Light Flip
 
-**Status: Finished (v1.0, December 2026).** Playable on desktop and phones, installable, plays offline.
+**Status: Finished (v1.1, December 2026).** Playable on desktop and phones, installable, plays offline.
 
-A lamp-switching logic puzzle. Pressing a lamp flips it and the lamps directly above, below, left and right of it. Switch every lamp off. There are 30 puzzles, from 3×3 up to 7×7, and each has a par: the fewest presses possible, worked out by the game.
+A lamp-switching logic puzzle. Pressing a lamp flips it and the lamps directly above, below, left and right of it. Switch every lamp off. There are 30 puzzles on grids from 3×3 up to 7×7, ordered by how many presses they need, and each has a par: the fewest presses possible, worked out by the game.
 
 **Play:** https://zach-shirley.github.io/light-flip/
 
@@ -48,7 +48,7 @@ All music and sound effects are synthesised in code with Web Audio (`src/audio.t
   - every level starts with lamps on, and its par solution switches them all off;
   - the solver's answer is the true fewest presses, checked by brute force on 40 random 3×3 and 4×4 puzzles;
   - the solver reports unsolvable patterns;
-  - grid sizes grow through the levels;
+  - levels start at 3×3 and are ordered by par;
   - star rules.
 - Headless Chromium (Playwright):
   - how-to, menu, play, levels and end screens at 1280×720, 390×844 and 844×390;
@@ -58,6 +58,10 @@ All music and sound effects are synthesised in code with Web Audio (`src/audio.t
   - level 1 solved by taps on phones;
   - the service worker registers;
   - no console errors.
+- A separate AI play-test of the live game checked every level's par against its own search, and checked presses at every edge and corner, hints, stars, unlocking, pause and reload. Fixed in v1.1:
+  - the level title covered the top lamps on landscape phones (it now sits above the grid, or is skipped where there's no room; the HUD shows the level and grid size);
+  - a bigger grid could have a much lower par than the level before it, so levels are now ordered by par;
+  - on narrow phones the level pill now reads "Lv N".
 - Not tested: real phones and how the music sounds on phone speakers.
 
 ## Known limitations
