@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#150f28" />
+    <meta name="description" content="Light Flip: switch every lamp off. Each press flips a lamp and its neighbours. 30 puzzles from 3×3 to 7×7, each with a par for three stars." />
+    <meta property="og:title" content="Light Flip" />
+    <meta property="og:description" content="Switch every lamp off. Each press flips a lamp and its neighbours. 30 puzzles." />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <title>Light Flip</title>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <div class="hud" id="hud" hidden>
+      <div class="pill"><span class="lbl opt">Level</span><b id="h-level">1</b></div>
+      <div class="pill"><span class="lbl">Presses</span><b id="h-presses">0</b></div>
+      <div class="pill"><span class="lbl">Par</span><b id="h-par">1</b></div>
+      <button class="pill btn-pause" id="pause" type="button" aria-label="Pause">❚❚</button>
+    </div>
+    <div class="tools" id="tools" hidden>
+      <button class="tool" id="undo" type="button">↶ Undo</button>
+      <button class="tool" id="reset" type="button">⟲ Restart</button>
+      <button class="tool" id="hint" type="button">💡 Hint</button>
+    </div>
+    <div class="banner" id="banner"></div>
+
+    <section class="overlay" id="menu">
+      <div class="panel">
+        <h1 class="logo">Light <span>Flip</span></h1>
+        <p class="tag">Switch every lamp off.</p>
+        <button class="btn primary" id="play" type="button">Play</button>
+        <button class="btn" id="levels-btn" type="button">Levels</button>
+        <button class="btn" id="how-btn" type="button">How to play</button>
+        <div class="toggles">
+          <button class="chip" id="music-btn" type="button" aria-pressed="true">♪ Music</button>
+          <button class="chip" id="sfx-btn" type="button" aria-pressed="true">🔊 Sound</button>
+        </div>
+        <p class="records" id="records"></p>
+      </div>
+    </section>
+
+    <section class="overlay" id="levels" hidden>
+      <div class="panel wide">
+        <div class="panel-head"><button class="btn ghost" id="levels-back" type="button">‹ Back</button><h2>Levels</h2></div>
+        <div class="level-grid" id="level-grid"></div>
+      </div>
+    </section>
+
+    <section class="overlay" id="how" hidden>
+      <div class="panel">
+        <h2>How to play</h2>
+        <ul class="how">
+          <li>Click or tap a lamp to press it. It flips, and so do the lamps <b>directly above, below, left and right</b> of it: on goes off, off goes on.</li>
+          <li>Switch <b>every lamp off</b> to finish the level.</li>
+          <li>Pressing the same lamp twice cancels out, so each lamp only ever needs pressing once (or not at all).</li>
+          <li>Finish in <b>par</b> presses (the fewest possible) for ★★★, or within 3 more for ★★. A hint lights up a lamp worth pressing, but caps that level at ★★.</li>
+          <li>Keyboard: arrow keys move, <b>Space</b> presses, <b>Z</b> undo, <b>R</b> restart, <b>H</b> hint. Esc or P pauses.</li>
+        </ul>
+        <button class="btn primary" id="how-close" type="button">Got it</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="paused" hidden>
+      <div class="panel">
+        <h2>Paused</h2>
+        <button class="btn primary" id="resume" type="button">Resume</button>
+        <button class="btn" id="levels-pause" type="button">Levels</button>
+        <button class="btn" id="quit" type="button">Main menu</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="end" hidden>
+      <div class="panel">
+        <h2 id="end-title">Lights out!</h2>
+        <p class="end-stars" id="end-stars"></p>
+        <p class="tag" id="end-text"></p>
+        <button class="btn primary" id="end-next" type="button">Next level</button>
+        <button class="btn" id="end-retry" type="button">Try for fewer presses</button>
+        <button class="btn" id="end-levels" type="button">Levels</button>
+      </div>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
