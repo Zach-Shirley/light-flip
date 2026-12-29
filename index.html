@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="theme-color" content="#150f28" />
-    <meta name="description" content="Light Flip: switch every lamp off. Each press flips a lamp and its neighbours. 30 puzzles from 3×3 to 7×7, each with a par for three stars." />
+    <meta name="description" content="Light Flip: switch every lamp off. Each press flips a lamp and its neighbours. 48 puzzles, from 3×3 squares to picture boards, each with a par for three stars." />
     <meta property="og:title" content="Light Flip" />
-    <meta property="og:description" content="Switch every lamp off. Each press flips a lamp and its neighbours. 30 puzzles." />
+    <meta property="og:description" content="Switch every lamp off. Each press flips a lamp and its neighbours. 48 puzzles." />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -16,7 +16,7 @@
     <canvas id="scene"></canvas>
 
     <div class="hud" id="hud" hidden>
-      <div class="pill"><span class="lbl opt">Level</span><b id="h-level">1</b></div>
+      <div class="pill"><span class="lbl opt" id="h-lbl">Level</span><b id="h-level">1</b></div>
       <div class="pill"><span class="lbl">Presses</span><b id="h-presses">0</b></div>
       <div class="pill"><span class="lbl">Par</span><b id="h-par">1</b></div>
       <button class="pill btn-pause" id="pause" type="button" aria-label="Pause">❚❚</button>
@@ -26,6 +26,7 @@
       <button class="tool" id="reset" type="button">⟲ Restart</button>
       <button class="tool" id="hint" type="button">💡 Hint</button>
     </div>
+    <p class="tip" id="tip" role="status" hidden></p>
     <div class="banner" id="banner"></div>
 
     <section class="overlay" id="menu">
@@ -56,6 +57,7 @@
         <ul class="how">
           <li>Click or tap a lamp to press it. It flips, and so do the lamps <b>directly above, below, left and right</b> of it: on goes off, off goes on.</li>
           <li>Switch <b>every lamp off</b> to finish the level.</li>
+          <li>In the pictures, a lamp with arrows to its <b>corners</b> flips those instead, and one with <b>side arrows</b> flips its whole row.</li>
           <li>Pressing the same lamp twice cancels out, so each lamp only ever needs pressing once (or not at all).</li>
           <li>Finish in <b>par</b> presses (the fewest possible) for ★★★, or within 3 more for ★★. A hint lights up a lamp worth pressing, but caps that level at ★★.</li>
           <li>Keyboard: arrow keys move, <b>Space</b> presses, <b>Z</b> undo, <b>R</b> restart, <b>H</b> hint. Esc or P pauses.</li>
@@ -79,6 +81,7 @@
         <p class="end-stars" id="end-stars"></p>
         <p class="tag" id="end-text"></p>
         <button class="btn primary" id="end-next" type="button">Next level</button>
+        <button class="btn" id="end-pics" type="button" hidden>Try the pictures</button>
         <button class="btn" id="end-retry" type="button">Try for fewer presses</button>
         <button class="btn" id="end-levels" type="button">Levels</button>
       </div>

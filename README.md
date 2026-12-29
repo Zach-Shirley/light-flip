@@ -2,7 +2,7 @@
 
 **Status: Finished (v1.1, December 2026).** Playable on desktop and phones, installable, plays offline.
 
-A lamp-switching logic puzzle. Pressing a lamp flips it and the lamps directly above, below, left and right of it. Switch every lamp off. There are 30 puzzles on grids from 3×3 up to 7×7, ordered by how many presses they need, and each has a par: the fewest presses possible, worked out by the game.
+A lamp-switching logic puzzle. Pressing a lamp flips it and the lamps directly above, below, left and right of it. Switch every lamp off. There are 48 puzzles: 30 square grids from 3×3 up to 7×7, ordered by how many presses they need, and 18 boards cut into pictures, from a key to a castle. Each has a par: the fewest presses possible, worked out by the game.
 
 **Play:** https://zach-shirley.github.io/light-flip/
 
@@ -12,6 +12,8 @@ A lamp-switching logic puzzle. Pressing a lamp flips it and the lamps directly a
 
 - Click or tap a lamp to press it. It flips, and so do its neighbours above, below, left and right: on goes off, off goes on.
 - Switch every lamp off to finish the level.
+- **Pictures** open after five solved levels. They have gaps, and two new lamps: one with arrows to its corners flips those instead, and one with side arrows flips its whole row. Most are mirror pictures, and their shortest answers are mirror pictures too.
+- The first levels teach the game in short lines under the lamps. If you're well over par on a square, a line explains how to work down the rows. With a mouse, the lamps a press would flip are outlined.
 - Pressing a lamp twice cancels out, so each lamp only ever needs pressing once (or not at all).
 - Finish in par presses for ★★★, or within 3 more for ★★. **Hint** lights up a lamp worth pressing, but caps that level at ★★. **Undo** and **Restart** are always there.
 - Keyboard: the arrow keys move a cursor, **Space** presses, **Z** undoes, **R** restarts, **H** gives a hint. Esc or P pauses.
@@ -36,13 +38,18 @@ Vite and TypeScript with no runtime dependencies, drawn on a 2D canvas.
 - `src/engine.ts` holds the rules, the level maker and the solver.
   - Each level is made by pressing random lamps on an all-off grid (seeded, so the levels are always the same). That means every level can be solved.
   - The solver treats the puzzle as equations over on/off (arithmetic mod 2). It solves them by Gaussian elimination, then tries every setting of the free presses to find the shortest solution. That shortest solution is the par, and it also powers the hints.
+- `src/pictures.ts` holds the picture boards as small maps. `readMap` in `src/engine.ts` turns one into a list of what each press flips, and the same solver finds its par.
 - `src/main.ts` draws the glowing lamps, with ripples on each press, and handles undo, hints, stars and saving. Lit lamps have a filament mark and dark lamps a ring, so on and off don't depend on colour alone.
 
 All music and sound effects are synthesised in code with Web Audio (`src/audio.ts`): a calm original night tune in E major with music-box notes over soft pads, plus a chime for each flip. The live site is built and published to GitHub Pages by `.github/workflows/pages.yml` (tests, then a build with base path `/light-flip/`). `build/pwa-plugin.ts` writes a service worker that precaches the build relative to its own scope.
 
 ## Verification
 
-- `npm test` (7 tests):
+- `npm test` (11 tests):
+  - gaps, corner lamps and row lamps flip the right lamps;
+  - the 30 squares kept their places, and every picture is solved in exactly its par;
+  - every mirror picture has a mirror answer;
+  - when pictures open, and where Continue goes;
   - a press flips the right lamps, including at edges and corners;
   - pressing twice undoes;
   - every level starts with lamps on, and its par solution switches them all off;
@@ -66,7 +73,7 @@ All music and sound effects are synthesised in code with Web Audio (`src/audio.t
 
 ## Known limitations
 
-- 30 fixed levels; there's no random or endless mode.
+- 48 fixed levels; there's no random or endless mode.
 
 ## Story
 
