@@ -1,5 +1,5 @@
 import './style.css';
-import { BOARDS, FIRST_PICTURE, isOpen, nextUp, PICTURES_AFTER, solveOn, stars } from './engine';
+import { BOARDS, clues, FIRST_CLUES, FIRST_PICTURE, isOpen, nextUp, PICTURES_AFTER, solveOn, stars } from './engine';
 import { getPrefs, setMusic, setPlaying, setSfx, sfx, unlock } from './audio';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -23,6 +23,11 @@ let hover = -1;                       // the lamp under the mouse, to show what 
 let grid = new Uint8Array(9);
 let history: number[] = [];
 let hinted = false, hintCell = -1;
+let clue: number[] = [], numbered = false, marking = false;   // number clues, on the bigger squares
+let marks = new Set<number>();         // lamps the player has crossed off
+/** Lamps pressed an odd number of times: the ones that count. */
+const pressed = (i: number) => history.filter(k => k === i).length % 2 === 1;
+const around = (i: number) => B.reach[i].filter(pressed).length;
 let cursor = 4, showCursor = false;
 let glow = new Float32Array(9);       // eases each lamp between off (0) and on (1)
 const ripples: { i: number; t: number }[] = [];
@@ -62,6 +67,8 @@ function draw(dt: number) {
   g.fillStyle = 'rgba(255,255,255,0.04)'; rr(ox - 10, oy - 10, C * w + 20, C * h + 20, 22); g.fill();
   const aim = state !== 'play' ? -1 : hover >= 0 ? hover : showCursor ? cursor : -1;
   const pad = Math.max(3, C * 0.08);
+  // lamps beside a number that's already met don't need pressing
+  const spare = new Set<number>(); if (numbered) clue.forEach((n, i) => { if (n >= 0 && around(i) === n) for (const j of B.reach[i]) if (!pressed(j)) spare.add(j); });
   for (let i = 0; i < w * h; i++) {
     if (B.kind[i] === '.') continue;
     glow[i] += ((grid[i] ? 1 : 0) - glow[i]) * Math.min(1, dt * 14);
@@ -73,7 +80,20 @@ function draw(dt: number) {
     g.shadowBlur = 0;
     // a little filament mark on lit lamps, a dim ring on dark ones (so on/off doesn't rely on colour alone)
     g.strokeStyle = v > 0.5 ? 'rgba(180, 110, 0, 0.45)' : 'rgba(255,255,255,0.12)'; g.lineWidth = Math.max(2, s * 0.05);
-    if (B.kind[i] !== 'o') {   // special lamps show which way they reach
+    if (numbered) {
+      g.save();
+      if (clue[i] >= 0) {
+        const have = around(i), met = have === clue[i];
+        g.fillStyle = have > clue[i] ? (v > 0.5 ? '#c01f3a' : '#ff7d8f') : met ? (v > 0.5 ? '#0b7a3c' : '#7dffb0') : v > 0.5 ? '#5a3200' : '#ffffff';
+        g.font = `900 ${s * 0.56}px ui-rounded, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(clue[i]), x + s / 2, y + s * 0.54);
+      }
+      const mx = x + s * 0.82, my = y + s * 0.18, k = s * 0.075;
+      if (pressed(i)) { g.fillStyle = v > 0.5 ? '#0a6fb0' : '#6fd3ff'; g.beginPath(); g.arc(mx, my, s * 0.09, 0, 7); g.fill(); }
+      else if (marks.has(i) || spare.has(i)) { g.strokeStyle = marks.has(i) ? (v > 0.5 ? '#7a2b00' : '#ffffff') : v > 0.5 ? 'rgba(90,50,0,0.5)' : 'rgba(255,255,255,0.42)'; g.lineWidth = Math.max(2, s * 0.05); g.lineCap = 'round'; g.beginPath(); g.moveTo(mx - k, my - k); g.lineTo(mx + k, my + k); g.moveTo(mx + k, my - k); g.lineTo(mx - k, my + k); g.stroke(); g.lineCap = 'butt'; }
+      g.restore();
+    }
+    if (numbered && clue[i] >= 0) { /* the number takes the middle of the lamp */ }
+    else if (B.kind[i] !== 'o') {   // special lamps show which way they reach
       const m = (px: number, py: number) => [x + s * px, y + s * py] as const, arm = B.kind[i] === 'x' ? [[0.24, 0.24], [0.76, 0.24], [0.24, 0.76], [0.76, 0.76]] : [[0.14, 0.5], [0.86, 0.5]];
       g.strokeStyle = v > 0.5 ? '#9a4d00' : '#b9a8ff'; g.lineWidth = Math.max(3, s * 0.08); g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath();
       for (const [ax, ay] of arm) {
@@ -113,7 +133,8 @@ function frame(now: number) {
 const flip = (i: number) => { for (const j of B.reach[i]) grid[j] ^= 1; };
 function doPress(i: number, record = true) {
   if (state !== 'play' || winTimer || B.kind[i] === '.') return;
-  flip(i);
+  if (marking) return toggleMark(i);
+  flip(i); marks.delete(i);
   if (record) history.push(i);
   ripples.push({ i, t: 0 });
   sfx('flip', i);
@@ -121,6 +142,12 @@ function doPress(i: number, record = true) {
   hud();
   if (!grid.some(Boolean)) { winTimer = window.setTimeout(win, 550); setPlaying(false); }
 }
+function toggleMark(i: number) {
+  if (state !== 'play' || winTimer || !numbered || i < 0 || pressed(i)) return;
+  if (!marks.delete(i)) marks.add(i);
+  sfx('click'); hud();
+}
+function setMarking(on: boolean) { marking = on && numbered; $('mark').setAttribute('aria-pressed', String(marking)); showTip(); }
 function undo() {
   if (state !== 'play' || winTimer || !history.length) return;
   const i = history.pop()!; flip(i); ripples.push({ i, t: 0.3 }); sfx('undo'); hintCell = -1; hud();
@@ -143,7 +170,7 @@ function hud() {
   $('h-par').textContent = String(B.par);
   $<HTMLButtonElement>('undo').disabled = !history.length;
   $<HTMLButtonElement>('reset').disabled = !history.length;
-  $('hint').textContent = hinted ? '💡 Hint (★★ max)' : '💡 Hint';
+  $('hint').textContent = !hinted ? '💡 Hint' : W < 460 && numbered ? '💡 ★★ max' : '💡 Hint (★★ max)';
   showTip();
 }
 function load(i: number, fresh = true) {
@@ -151,7 +178,9 @@ function load(i: number, fresh = true) {
   li = i; B = BOARDS[i]; w = B.w; h = B.h; hover = -1;
   grid = new Uint8Array(w * h); for (const k of B.on) grid[k] = 1;
   if (fresh || glow.length !== w * h) { glow = new Float32Array(w * h); grid.forEach((v, k) => (glow[k] = v)); }
-  history = []; hintCell = -1; if (fresh) hinted = false;
+  history = []; hintCell = -1; if (fresh) { hinted = false; marks = new Set(); }
+  clue = clues(i); numbered = clue.some(v => v >= 0); marking = false;
+  $('mark').hidden = !numbered; $('mark').setAttribute('aria-pressed', 'false');
   const mid = (k: number) => Math.hypot(k % w - (w - 1) / 2, Math.floor(k / w) - (h - 1) / 2);
   cursor = [...B.kind.keys()].filter(k => B.kind[k] !== '.').sort((a, b) => mid(a) - mid(b))[0];
   layout(); hud();
@@ -161,6 +190,15 @@ function tipText() {
   const p = history.length, solved = !!store.stars[li], first = li < FIRST_PICTURE;
   const shown = grid.reduce((a, b) => a + b, 0), bottom = grid.slice(0, w * (h - 1)).every(v => !v);
   if (!shown) return '';
+  if (marking) return 'Tap a lamp you know to leave alone. Tap Mark again to go back to pressing.';
+  if (numbered) {
+    if (p > B.par + 3) return 'Stuck? Start where a number leaves no choice, such as a 0. Red means too many.';
+    if (solved) return '';
+    if (li === FIRST_CLUES) return p ? 'A blue dot is a lamp you pressed. A small ✕ is one a number has ruled out.' : 'New: the number is how many presses are needed on that lamp and the ones it touches.';
+    if (li === FIRST_CLUES + 1) return 'Only one lamp left that can reach a lit one? Then press it. If it is dark, leave it.';
+    if (li === FIRST_CLUES + 2) return 'Sure a lamp should be left alone? Use Mark to cross it off.';
+    return '';
+  }
   if (first && p > B.par + 3) return bottom ? 'Only the bottom row left? Press a lamp in the top row and work down again.' : 'Stuck? Work down the rows: press the lamp just below each lit one.';
   if (solved) return '';
   if (li === 0) return p ? 'Not that one. Tap Undo, then try the glowing lamp.' : 'Tap a lamp: it flips, and so do the lamps beside it. Turn them all off!';
@@ -255,11 +293,13 @@ click('music-btn', () => { setMusic(!getPrefs().music); syncToggles(); });
 click('sfx-btn', () => { setSfx(!getPrefs().sfx); syncToggles(); });
 $('undo').addEventListener('click', () => { unlock(); undo(); });
 $('reset').addEventListener('click', () => { unlock(); restart(); });
+$('mark').addEventListener('click', () => { unlock(); setMarking(!marking); $('mark').blur(); });
+cv.addEventListener('contextmenu', e => { e.preventDefault(); if (numbered) toggleMark(lampAt(e as PointerEvent)); });
 $('hint').addEventListener('click', () => { unlock(); hint(); });
 
 cv.addEventListener('pointerdown', e => {
   unlock();
-  if (state !== 'play') return;
+  if (state !== 'play' || e.button > 0) return;
   const i = lampAt(e); if (i < 0) return;
   showCursor = false; cursor = i;
   doPress(cursor);
@@ -291,13 +331,14 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyZ' || e.code === 'KeyU' || e.code === 'Backspace') { e.preventDefault(); undo(); }
   if (e.code === 'KeyR') restart();
   if (e.code === 'KeyH') hint();
+  if (e.code === 'KeyX' && showCursor) toggleMark(cursor);
 });
 addEventListener('blur', pause);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
 (window as unknown as Record<string, unknown>).__flip = {
-  get state() { return state; }, get level() { return li; }, get grid() { return grid; }, get presses() { return history.length; },
+  get state() { return state; }, get level() { return li; }, get grid() { return grid; }, get presses() { return history.length; }, get clue() { return clue; }, get marks() { return [...marks]; },
   get layout() { return { C, ox, oy, w, h }; }, solution: () => solveOn(B.reach, grid), start,
 };
 

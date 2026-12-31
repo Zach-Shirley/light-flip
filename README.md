@@ -10,6 +10,7 @@ A lamp-switching logic puzzle. Pressing a lamp flips it and the lamps directly a
 
 ## How to play
 
+- **Number clues** from level 7: some lamps say how many presses are needed on that lamp and the ones it touches. A generator picks them so that every board can be worked out without guessing, and a test checks it. A blue dot shows a pressed lamp, and lamps can be crossed off.
 - Click or tap a lamp to press it. It flips, and so do its neighbours above, below, left and right: on goes off, off goes on.
 - Switch every lamp off to finish the level.
 - **Pictures** open after five solved levels. They have gaps, and two new lamps: one with arrows to its corners flips those instead, and one with side arrows flips its whole row. Most are mirror pictures, and their shortest answers are mirror pictures too.

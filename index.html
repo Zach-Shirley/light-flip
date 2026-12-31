@@ -24,6 +24,7 @@
     <div class="tools" id="tools" hidden>
       <button class="tool" id="undo" type="button">↶ Undo</button>
       <button class="tool" id="reset" type="button">⟲ Restart</button>
+      <button class="tool" id="mark" type="button" aria-pressed="false" hidden>✕ Mark</button>
       <button class="tool" id="hint" type="button">💡 Hint</button>
     </div>
     <p class="tip" id="tip" role="status" hidden></p>
@@ -57,6 +58,7 @@
         <ul class="how">
           <li>Click or tap a lamp to press it. It flips, and so do the lamps <b>directly above, below, left and right</b> of it: on goes off, off goes on.</li>
           <li>Switch <b>every lamp off</b> to finish the level.</li>
+          <li>From level 7, some lamps have a <b>number</b>: how many presses are needed on that lamp and the ones it touches. It turns green when you have that many. You never have to guess. <b>Mark</b> (or right-click, or <b>X</b>) puts a ✕ on a lamp you know to leave alone.</li>
           <li>In the pictures, a lamp with arrows to its <b>corners</b> flips those instead, and one with <b>side arrows</b> flips its whole row.</li>
           <li>Pressing the same lamp twice cancels out, so each lamp only ever needs pressing once (or not at all).</li>
           <li>Finish in <b>par</b> presses (the fewest possible) for ★★★, or within 3 more for ★★. A hint lights up a lamp worth pressing, but caps that level at ★★.</li>

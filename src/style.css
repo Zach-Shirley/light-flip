@@ -121,3 +121,6 @@ html, body { margin: 0; height: 100%; background: #150f28; overflow: hidden; tou
 .level-grid h3 em { font-style: normal; font-weight: 600; font-size: 13px; color: var(--muted); }
 .thumb { width: 44px; height: 38px; }
 .level .thumb ~ em { display: block; }
+.tool[hidden] { display: none; }
+.tool[aria-pressed="true"] { background: #fff3b0; color: #2a1c00; border-color: #fff; }
+@media (max-width: 460px) { .tools { gap: 5px; } .tool { padding: 8px 9px; font-size: 14px; } }

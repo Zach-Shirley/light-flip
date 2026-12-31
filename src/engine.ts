@@ -4,6 +4,7 @@
 // so it can always be solved; linear algebra over on/off (mod 2) finds the fewest presses.
 
 import { PICTURES } from './pictures';
+import { cluesFor } from './clues';
 
 export interface Level { n: number; on: number[]; par: number }
 
@@ -113,6 +114,16 @@ export const BOARDS: Layout[] = [
   ...LEVELS.map(L => ({ ...square(L.n), on: L.on, par: L.par, name: `${L.n}×${L.n}` })),
   ...PICTURES.map(p => ({ ...readMap(p.map), par: p.par, name: p.name })),
 ];
+/** From this square on, some lamps carry a number: how many presses the answer has on that lamp and the ones it touches. */
+export const FIRST_CLUES = 6;
+const made = new Map<number, number[]>();
+/** The numbers on board i, one per lamp, -1 for none. */
+export function clues(i: number): number[] {
+  const B = BOARDS[i];
+  if (i < FIRST_CLUES || i >= FIRST_PICTURE) return B.kind.map(() => -1);
+  if (!made.has(i)) { const lit = B.kind.map((_, k) => B.on.includes(k) ? 1 : 0); made.set(i, cluesFor(B.reach, lit, solveOn(B.reach, lit)!, rng, i)); }
+  return made.get(i)!;
+}
 /** Solving this many squares opens the pictures. */
 export const PICTURES_AFTER = 5;
 const AHEAD = 3;   // how many unsolved boards you can play ahead
