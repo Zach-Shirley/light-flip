@@ -199,9 +199,9 @@ function tipText() {
     if (li === FIRST_CLUES + 2) return 'Sure a lamp should be left alone? Use Mark to cross it off.';
     return '';
   }
-  if (first && p > B.par + 3) return bottom ? 'Only the bottom row left? Press a lamp in the top row and work down again.' : 'Stuck? Work down the rows: press the lamp just below each lit one.';
+  if (first && (li || solved) && p > B.par + 3) return bottom ? 'Only the bottom row left? Press a lamp in the top row and work down again.' : 'Stuck? Work down the rows: press the lamp just below each lit one.';
   if (solved) return '';
-  if (li === 0) return p ? 'Not that one. Tap Undo, then try the glowing lamp.' : 'Tap a lamp: it flips, and so do the lamps beside it. Turn them all off!';
+  if (li === 0) return p ? `Not that one. Tap ${p > 1 ? 'Restart' : 'Undo'}, then tap the lamp with the blue ring.` : 'Tap a lamp: it flips, and so do the lamps beside it. Turn them all off!';
   if (li === 1) return p < B.par ? 'Par is the fewest presses. Match it for ★★★.' : 'Pressing a lamp again takes that press back.';
   if (li === 2 && !p) return 'Order never matters, so start with any lamp you are sure of.';
   if (B.name === 'Key') return 'Gaps have no lamp, so there is less to flip near them.';
